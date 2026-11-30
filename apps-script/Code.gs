@@ -56,6 +56,8 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (String(body.action || '').indexOf('teacher') === 0) return json_(teacher_(body));
+
     var student = auth_(body.name, body.pin);
     if (!student) return json_({ ok: false, error: '이름 또는 PIN이 맞지 않아요.' });
 
@@ -70,6 +72,112 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ───────────── 선생님 ───────────── */
+
+// 「설정」 시트의 "선생님 PIN" 으로 들어와요. 10분에 10번 틀리면 잠시 막혀요.
+function teacher_(body) {
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('teacherFails') || 0);
+  if (fails >= 10) return { ok: false, error: '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해주세요.' };
+
+  var pin = String(getConfig_()['선생님 PIN'] || '').trim();
+  if (!pin || String(body.pin || '').trim() !== pin) {
+    cache.put('teacherFails', String(fails + 1), 600);
+    return { ok: false, error: '선생님 PIN이 맞지 않아요.' };
+  }
+
+  switch (body.action) {
+    case 'teacherLogin':
+    case 'teacherData':
+      return teacherData_();
+    case 'teacherComment':
+      return teacherComment_(body);
+    case 'teacherAssignment':
+      return teacherAssignment_(body);
+    default:
+      return { ok: false, error: '알 수 없는 요청이에요.' };
+  }
+}
+
+function teacherData_() {
+  var rows = sheet_(SHEET.STUDENTS).getDataRange().getValues();
+  var students = [];
+  for (var i = 1; i < rows.length; i++) {
+    var name = String(rows[i][S.NAME - 1]).trim();
+    if (!name) continue;
+    students.push({
+      name: name,
+      instrument: rows[i][S.INSTRUMENT - 1] || '',
+      assignment: rows[i][S.ASSIGNMENT - 1] || '',
+      alert: rows[i][S.ALERT - 1] || '',
+      hasEmail: !!String(rows[i][S.EMAIL - 1]).trim()
+    });
+  }
+
+  var since = Utilities.formatDate(new Date(Date.now() - 60 * 86400000), TZ, 'yyyy-MM-dd');
+  var logRows = sheet_(SHEET.LOGS).getDataRange().getValues();
+  var logs = [];
+  for (var j = logRows.length - 1; j >= 1; j--) {
+    var r = logRows[j];
+    var n = String(r[L.NAME - 1]).trim();
+    if (!n) continue;
+    var d = r[L.DATE - 1] instanceof Date ? Utilities.formatDate(r[L.DATE - 1], TZ, 'yyyy-MM-dd') : String(r[L.DATE - 1]);
+    if (d < since) continue;
+    logs.push({
+      row: j + 1,
+      submitted: r[L.SUBMITTED - 1] instanceof Date ? r[L.SUBMITTED - 1].toISOString() : String(r[L.SUBMITTED - 1]),
+      date: d,
+      name: n,
+      mode: r[L.MODE - 1],
+      minutes: Number(r[L.MINUTES - 1]) || 0,
+      items: r[L.ITEMS - 1],
+      goal: r[L.GOAL - 1],
+      goalMet: r[L.GOAL_MET - 1],
+      wentWell: r[L.WENT_WELL - 1],
+      hard: r[L.HARD - 1],
+      question: r[L.QUESTION - 1],
+      condition: Number(r[L.CONDITION - 1]) || 0,
+      memo: r[L.MEMO - 1],
+      photo: r[L.PHOTO - 1],
+      comment: r[L.COMMENT - 1]
+    });
+  }
+
+  return {
+    ok: true,
+    today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
+    config: publicConfig_(),
+    sheetUrl: ss_().getUrl(),
+    students: students,
+    logs: logs
+  };
+}
+
+function teacherComment_(body) {
+  var row = parseInt(body.row, 10);
+  var sh = sheet_(SHEET.LOGS);
+  if (!(row >= 2 && row <= sh.getLastRow())) return { ok: false, error: '기록을 찾지 못했어요. 새로고침해 주세요.' };
+  // 줄이 밀렸을 때 다른 학생 기록에 쓰지 않도록 이름을 한 번 더 확인해요.
+  if (String(sh.getRange(row, L.NAME).getValue()).trim() !== String(body.name || '').trim()) {
+    return { ok: false, error: '시트가 바뀌었어요. 새로고침한 뒤 다시 써주세요.' };
+  }
+  sh.getRange(row, L.COMMENT).setValue(clip_(body.comment, 2000));
+  return { ok: true };
+}
+
+function teacherAssignment_(body) {
+  var name = String(body.name || '').trim();
+  var sh = sheet_(SHEET.STUDENTS);
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][S.NAME - 1]).trim() === name) {
+      sh.getRange(i + 1, S.ASSIGNMENT).setValue(clip_(body.assignment, 500));
+      return { ok: true };
+    }
+  }
+  return { ok: false, error: '학생을 찾지 못했어요.' };
 }
 
 /* ───────────── 학생 ───────────── */

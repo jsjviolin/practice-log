@@ -1,0 +1,38 @@
+.row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+.missing { border-left: 4px solid var(--accent); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: .88rem; font-weight: 600; border: 0; font-family: inherit; cursor: pointer; }
+.pill.done { background: var(--ok-soft); color: var(--ok); }
+
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.filters select {
+  font: inherit; font-weight: 600; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%;
+}
+.small-seg { margin-top: 0; }
+.small-seg span { padding: 8px 4px; font-size: .9rem; }
+
+.entry .who { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.entry .tag { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.tag.q { background: #fbecd2; color: #8a5a12; }
+.tag.c { background: var(--ok-soft); color: var(--ok); }
+.entry dd a { color: var(--accent); font-weight: 600; }
+.qline { background: #fbf3e4; border-radius: 8px; padding: 2px 6px; }
+
+.reply { margin-top: 12px; }
+.reply textarea { margin-top: 0; min-height: 64px; }
+.reply .row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 8px; }
+.reply .saved { font-size: .8rem; color: var(--ok); }
+
+.student h3 { font: 700 1.1rem var(--serif); margin: 0; }
+.student .meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: .88rem; color: var(--muted); }
+.student .meta b { color: var(--ink); }
+.student .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.student .week span { height: 26px; border-radius: 6px; background: var(--line); font-size: .66rem; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.student .week span.on { background: var(--accent); color: #fff; }
+.student label { margin-top: 12px; }
+.student .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+.student .view-logs { font-size: .85rem; }
+
+.foot a { color: var(--muted); }

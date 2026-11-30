@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>선생님 화면 · 연습 기록실</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f1e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Teacher</p>
+    <h1 id="studio">연습 기록실</h1>
+    <p class="tagline">선생님 화면</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="demo-banner" class="notice" hidden>체험 모드예요. 예시 데이터라서 저장해도 시트에는 들어가지 않아요. PIN은 아무 숫자나 넣으세요.</div>
+
+  <!-- 로그인 -->
+  <section id="view-login" class="card narrow" hidden>
+    <h2>선생님 로그인</h2>
+    <p class="muted">시트 「설정」 탭의 <b>선생님 PIN</b>을 입력하세요.</p>
+    <form id="login-form">
+      <label>선생님 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password"></label>
+      <label class="check"><input type="checkbox" name="remember" checked> 이 기기에서 기억하기</label>
+      <button class="btn primary" type="submit">들어가기</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 대시보드 -->
+  <section id="view-home" hidden>
+    <div class="hello">
+      <div>
+        <h2 id="today-title">오늘</h2>
+        <p id="today-sub" class="muted"></p>
+      </div>
+      <div class="row-btns">
+        <button id="refresh" class="btn ghost small" aria-label="새로고침">새로고침</button>
+        <button id="logout" class="btn ghost small">나가기</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span id="s-done" class="num">0</span><span class="lbl">오늘 제출</span></div>
+      <div class="stat"><span id="s-questions" class="num">0</span><span class="lbl">답 안 한 질문</span></div>
+      <div class="stat"><span id="s-week" class="num">0</span><span class="lbl">이번 주 총(분)</span></div>
+    </div>
+
+    <div id="missing" class="card missing" hidden>
+      <p class="eyebrow">오늘 아직 안 한 학생</p>
+      <div id="missing-list" class="pills"></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="feed" role="tab">기록</button>
+      <button class="tab" data-tab="students" role="tab">학생</button>
+    </nav>
+
+    <!-- 기록 피드 -->
+    <section data-panel="feed">
+      <div class="filters">
+        <select id="f-student" aria-label="학생 고르기"><option value="">모든 학생</option></select>
+        <div class="seg small-seg" role="radiogroup" aria-label="보기">
+          <label><input type="radio" name="f-kind" value="all" checked><span>전체</span></label>
+          <label><input type="radio" name="f-kind" value="question"><span>질문</span></label>
+          <label><input type="radio" name="f-kind" value="nocomment"><span>코멘트 전</span></label>
+        </div>
+      </div>
+      <ul id="feed" class="history"></ul>
+      <p id="feed-empty" class="muted center" hidden>보여줄 기록이 없어요.</p>
+    </section>
+
+    <!-- 학생 목록 -->
+    <section data-panel="students" hidden>
+      <ul id="students" class="history"></ul>
+      <p class="muted small center">학생 추가·PIN 변경은 <a id="sheet-link" target="_blank" rel="noopener">시트 「학생」 탭</a>에서 해주세요.</p>
+    </section>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</main>
+
+<footer class="wrap foot"><a href="./">학생 화면으로</a></footer>
+
+<script src="config.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>
