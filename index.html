@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연습 기록실</title>
+<meta name="theme-color" content="#f6f1e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Practice Journal</p>
+    <h1 id="studio">연습 기록실</h1>
+    <p id="tagline" class="tagline">매일의 연습을 한 줄씩 쌓아가요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="demo-banner" class="notice" hidden>
+    체험 모드예요. 기록은 이 브라우저에만 저장돼요. <b>예시 학생 / 1234</b> 로 들어가 보세요.
+  </div>
+
+  <!-- 로그인 -->
+  <section id="view-login" class="card narrow" hidden>
+    <h2>들어가기</h2>
+    <p class="muted">선생님께 받은 이름과 PIN 4자리를 입력하세요.</p>
+    <form id="login-form" autocomplete="on">
+      <label>이름<input name="name" required autocomplete="name"></label>
+      <label>PIN<input name="pin" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="current-password"></label>
+      <label class="check"><input type="checkbox" name="remember" checked> 이 기기에서 기억하기</label>
+      <button class="btn primary" type="submit">들어가기</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 홈 -->
+  <section id="view-home" hidden>
+    <div class="hello">
+      <div>
+        <h2 id="hello-name"></h2>
+        <p id="hello-sub" class="muted"></p>
+      </div>
+      <button id="logout" class="btn ghost small">나가기</button>
+    </div>
+
+    <article id="assignment" class="card assignment" hidden>
+      <p class="eyebrow">이번 주 과제</p>
+      <p id="assignment-text"></p>
+    </article>
+
+    <div class="stats">
+      <div class="stat"><span id="stat-streak" class="num">0</span><span class="lbl">연속 기록(일)</span></div>
+      <div class="stat"><span id="stat-week" class="num">0</span><span class="lbl">이번 주(분)</span></div>
+      <div class="stat"><span id="stat-days" class="num">0</span><span class="lbl">이번 주 기록한 날</span></div>
+    </div>
+
+    <div class="card week">
+      <p class="eyebrow">최근 7일</p>
+      <div id="week-bars" class="bars" role="img" aria-label="최근 7일 연습 시간"></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="today" role="tab">오늘 기록</button>
+      <button class="tab" data-tab="history" role="tab">지난 기록</button>
+    </nav>
+
+    <!-- 오늘 기록 -->
+    <form id="log-form" class="card" data-panel="today">
+      <div id="today-done" class="notice ok" hidden>오늘 기록을 이미 남겼어요. 더 연습했다면 한 번 더 남겨도 돼요.</div>
+
+      <fieldset>
+        <legend>연습 시간</legend>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="mode" value="타이머" checked><span>타이머</span></label>
+          <label><input type="radio" name="mode" value="직접 입력"><span>직접 입력</span></label>
+        </div>
+
+        <div id="timer-box" class="timer">
+          <output id="timer-display">00:00:00</output>
+          <div class="row">
+            <button type="button" id="timer-start" class="btn primary">시작</button>
+            <button type="button" id="timer-reset" class="btn ghost">초기화</button>
+          </div>
+          <p class="muted small">탭을 닫아도 시간은 계속 흘러가요.</p>
+        </div>
+
+        <label id="manual-box" hidden>총 연습 시간 (분)
+          <input name="minutes" type="number" min="1" max="1440" inputmode="numeric" placeholder="예: 45">
+        </label>
+
+        <label>날짜<input name="date" type="date" required></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>연습 항목</legend>
+        <p class="muted small">한 것을 누르고, 원하면 분을 적어주세요.</p>
+        <div id="items" class="items"></div>
+        <label>기타 항목<input name="itemOther" placeholder="예: 오케스트라 발췌 – 브람스 4번"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>목표</legend>
+        <label>오늘의 목표<input name="goal" placeholder="예: 16분음표 고르게, ♩=80"></label>
+        <div class="seg three" role="radiogroup" aria-label="목표 달성">
+          <label><input type="radio" name="goalMet" value="달성"><span>달성</span></label>
+          <label><input type="radio" name="goalMet" value="절반"><span>절반</span></label>
+          <label><input type="radio" name="goalMet" value="아직"><span>아직</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>돌아보기</legend>
+        <label>잘된 점<textarea name="wentWell" rows="2"></textarea></label>
+        <label>어려웠던 점<textarea name="hard" rows="2"></textarea></label>
+        <label>선생님께 질문<textarea name="question" rows="2"></textarea></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>컨디션</legend>
+        <div class="seg five" role="radiogroup" aria-label="컨디션 1에서 5">
+          <label><input type="radio" name="condition" value="1"><span>1</span></label>
+          <label><input type="radio" name="condition" value="2"><span>2</span></label>
+          <label><input type="radio" name="condition" value="3" checked><span>3</span></label>
+          <label><input type="radio" name="condition" value="4"><span>4</span></label>
+          <label><input type="radio" name="condition" value="5"><span>5</span></label>
+        </div>
+        <p class="muted small scale"><span>힘들었어요</span><span>최고예요</span></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>메모 · 사진</legend>
+        <label>메모<textarea name="memo" rows="2"></textarea></label>
+        <label class="file">
+          <input name="photo" type="file" accept="image/*">
+          <span>악보나 연습 사진 올리기 (선택)</span>
+        </label>
+        <img id="photo-preview" alt="" hidden>
+      </fieldset>
+
+      <button class="btn primary block" type="submit" id="submit-btn">기록 남기기</button>
+      <p id="log-error" class="error" role="alert"></p>
+    </form>
+
+    <!-- 지난 기록 -->
+    <section data-panel="history" hidden>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="muted center" hidden>아직 기록이 없어요. 오늘 첫 기록을 남겨보세요.</p>
+    </section>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</main>
+
+<footer class="wrap foot">연습 기록실</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
